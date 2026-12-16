@@ -1,6 +1,8 @@
 ---
 name: meta-ads-standardize
-description: 审计或按用户授权统一 Meta Ads 在投广告的市场定位、Advantage+ 版位、翻译、落地页、动态 UTM 和创意增强。支持跨账户逐系列比对、仅同步新增广告及发布后核验。Use for Meta Ads campaign settings audits and creative standardization.
+metadata:
+  version: "2.0.0"
+description: 检查 Meta Ads 广告系列、广告组与广告的预算出价、归因、受众、版位、创意及 UTM。适用于只读审计、跨市场比较、按授权统一设置、发布后验收和冲突感知的恢复规划。Use for Meta Ads campaign settings audits and creative standardization.
 ---
 
 # Meta Ads 多市场设置同步
@@ -12,6 +14,19 @@ description: 审计或按用户授权统一 Meta Ads 在投广告的市场定位
 ## 前置步骤 · Connect
 
 在线操作前先使用 [$codex-meta-ads-connect](https://github.com/aidenduan-growth/codex-meta-ads-connect) 的只读验收流程。复用同一会话已验证的连接，核对身份、账户范围、广告组与创意读取能力。未安装时可用现有授权连接完成等效检查。按账户隔离权限失败，禁止自动扩权。离线检查无需登录。
+
+## v2.0 工作入口
+
+按任务读取相应文件，所有路径相对技能根目录。先用 [快照与模式](references/modes.md) 确认输入范围。通过 [review.py](scripts/review.py) 执行 audit、compare、standardize、verify 或 rollback。默认只读审计。脚本只生成报告或计划，写入和恢复由已获授权的在线工具执行。若用户只要求规划，不提交任何改动。
+
+| 范围 | 核对依据 |
+| --- | --- |
+| Campaign | [目标、预算、竞价、实验与特殊类别](references/campaign-settings.md) |
+| Ad Set | [转化、受众、地域、版位与排期](references/adset-settings.md) · [归因与计数](references/attribution.md) |
+| Ad | [身份、广告形式、展示与翻译](references/ad-settings.md) · [UTM](references/utm-standards.md) |
+| 共用 | [命名约定](references/naming-conventions.md) · [策略模板](templates/default-settings.json) · [虚构快照](templates/demo.json) |
+
+模板值是网站购买场景的运营偏好，不代表平台强制要求。按市场复制策略文件并只修改实际目标值。核对原始字段、账户币种、资产权限和支持程度，再生成候选变更。不得把归一化字段名直接作为写入参数。
 
 ## 定位和范围
 
@@ -41,7 +56,7 @@ utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term
 - 在用户已授权新建的网站广告流程中使用以上动态模板。含网站目的地的 Partnership Ads 同样适用。纯互动或增粉且无网站跳转的 Post Boost 跳过。不能仅凭广告形式判断。
 - 读取实际绑定的 creative.url_tags 和全部落地页、CTA、素材链接。按键比较五个值，保留双花括号，忽略参数顺序。缺失、错误、同名重复及链接冲突分开报告。禁止用实际 ID 替换动态宏。字段缺失先定向重读，仍不可见则标记未知。
 - 只有明确授权 UTM 同步才修改现有广告。保留无关参数及原始编码，禁止向原始落地页重复追加。若与落地页同名键冲突且无权修改链接，跳过并报告。提交后按原广告 ID 重新读取真实绑定和 url_tags，核对五个键各出现一次及其他参数不变。写入返回成功但实际未变时报告失败。
-- 离线脚本输入创意对象加布尔值 has_website。明确为空使用空字符串 url_tags。未返回、非字符串或无法判断目的地时保留为待核实。脚本只检查 url_tags，落地页冲突需另查。
+- 离线脚本输入创意对象加布尔值 has_website。明确为空使用空字符串 url_tags。未返回、非字符串或无法判断目的地时保留为待核实。脚本会检查已提供的 landing_urls，未提供完整链接时必须补查。
 
 ## 读回字段与常见例外
 

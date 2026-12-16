@@ -1,37 +1,16 @@
 """Read a JSON array from stdin. No network or persistent storage."""
 import json
 import sys
-from urllib.parse import parse_qs
-
-TEMPLATE = "utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}"
-EXPECTED = parse_qs(TEMPLATE)
-
-
-def audit_utm(item):
-    if item.get("has_website") is False:
-        return {"status": "not_applicable"}
-    raw = item.get("url_tags")
-    if item.get("has_website") is not True or not isinstance(raw, str):
-        return {"status": "unknown"}
-    if not raw.strip():
-        return {"status": "missing", "missing": list(EXPECTED)}
-    query = raw.strip()
-    if query.startswith(("?", "http://", "https://")) or "#" in query or any(
-        "=" not in pair or not pair.split("=", 1)[0] for pair in query.split("&")
-    ):
-        return {"status": "invalid_format"}
-    params = parse_qs(query, keep_blank_values=True)
-    missing = [k for k in EXPECTED if k not in params or params[k] == [""]]
-    duplicates = [k for k in EXPECTED if len(params.get(k, [])) > 1]
-    wrong = [k for k in EXPECTED if k not in missing + duplicates and params[k] != EXPECTED[k]]
-    return {"status": "mismatch" if missing or duplicates or wrong else "matched",
-            "missing": missing, "duplicates": duplicates, "wrong": wrong}
+if __package__:
+    from .audit_utm import audit_utm, TEMPLATE
+else:
+    from audit_utm import audit_utm, TEMPLATE
 
 
 ON = "text_translation text_optimizations multi_photo_to_video".split()
 OFF = ("image_background_gen image_animation image_uncrop image_brightness_and_contrast "
        "video_auto_crop video_filtering video_uncrop product_metadata_automation "
-       "hide_price site_extensions product_browsing").split()
+       "enhance_cta inline_comment hide_price site_extensions product_browsing").split()
 
 
 def audit(item, index):

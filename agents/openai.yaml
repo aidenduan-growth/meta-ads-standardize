@@ -1,4 +1,4 @@
 interface:
-  display_name: "Meta Ads 多市场设置同步"
-  short_description: "核查多市场广告定位、自动版位、翻译、UTM 与创意增强，按授权同步差异"
-  default_prompt: "使用 $meta-ads-standardize 复用 Connect 已验收的连接，对我指定的 Meta Ads 系列做只读检查，列出差异和无法确认的项目。"
+  display_name: "Meta Ads Standardize v2.0"
+  short_description: "分层审计广告系列、广告组与广告，生成变更计划并核验回读结果"
+  default_prompt: "使用 $meta-ads-standardize 复用 Connect 已验收的连接，按广告系列、广告组、广告做只读审计，分列差异与未知项。"

@@ -1,0 +1,5 @@
+{
+  "campaign": [{"alias":"C","status":"ACTIVE","effective_status":"ACTIVE","objective":"OUTCOME_SALES","budget_level":"campaign","bid_strategy":"LOWEST_COST_WITHOUT_CAP"}],
+  "adset": [{"alias":"S","parent":"C","status":"ACTIVE","effective_status":"ACTIVE","in_schedule":true,"destination_type":"WEBSITE","targeting":{"publisher_platforms":["instagram"],"targeting_automation":{"advantage_audience":1}},"promoted_object":{"custom_event_type":"PURCHASE"},"attribution_spec":[{"event_type":"CLICK_THROUGH","window_days":7}]}],
+  "ad": [{"alias":"A","parent":"S","status":"ACTIVE","effective_status":"ACTIVE","has_website":true,"links_complete":true,"landing_urls":["https://example.org/"],"has_voice":true,"creative":{"url_tags":"utm_campaign={{campaign.name}}&ref=demo","destination_spec":{"website":{"optimization":{"status":"OPT_IN"}}}}}]
+}

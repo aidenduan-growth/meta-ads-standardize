@@ -1,0 +1,34 @@
+{
+  "campaign": {
+    "name_ok": true, "objective": "OUTCOME_SALES", "budget_level": "campaign",
+    "budget_type": null, "budget_minor": null, "currency": null,
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP", "cost_cap": false,
+    "roas_goal": false, "value_optimization": false, "ab_test": false,
+    "special_ad_categories": null
+  },
+  "adset": {
+    "name_ok": true, "destination_type": "WEBSITE", "event": "PURCHASE",
+    "pixel_id": null, "optimization_goal": "OFFSITE_CONVERSIONS",
+    "advantage_audience": true, "automatic_placements": true,
+    "countries": null, "cities": null, "regions": null, "excluded_geo": null,
+    "geo_expansion": null, "locales": null, "age_min": 18, "age_max": 65,
+    "genders": [], "interests": [], "custom_audiences": [], "lookalikes": [],
+    "exclude_buyers": null, "devices": [], "click_days": 7, "view_days": 1,
+    "engaged_view_days": 1, "attribution_model": "standard", "conversion_count": "all",
+    "start_time": null, "end_time": null
+  },
+  "ad": {
+    "name_ok": true, "page_id": null, "instagram_id": null, "partnership": null,
+    "format": null, "cta": null, "landing_urls": null, "related_media_count": 0,
+    "standard_enhancements": null, "cv_transformation": null,
+    "website_optimization": false, "destination_screenshot": false,
+    "contextual_multi_ads": false, "site_extensions": false, "product_browsing": false,
+    "text_translation": true, "translate_voiceover": true, "text_optimizations": true,
+    "multi_photo_to_video": true, "image_background_gen": false,
+    "image_animation": false, "image_uncrop": false, "image_brightness_and_contrast": false,
+    "video_auto_crop": false, "video_filtering": false, "video_uncrop": false,
+    "product_metadata_automation": false, "hide_price": false,
+    "enhance_cta": false, "inline_comment": false,
+    "url_tags": "utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}"
+  }
+}

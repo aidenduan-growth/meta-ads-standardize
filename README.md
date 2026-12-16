@@ -1,14 +1,48 @@
-# Meta Ads Standardize
+# Meta Ads Standardize · v2.0
 
-[01　连接与验收](https://github.com/aidenduan-growth/codex-meta-ads-connect)　→　**02　广告设置与 UTM 标准化**
+[01　连接与验收](https://github.com/aidenduan-growth/codex-meta-ads-connect)　→　**02　Campaign → Ad Set → Ad**
 
 <div align="center">
 
 **Codex Skill** · **Meta Ads** · **Python 3** · **Offline audit**
 
-[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[UTM](#utm)　·　[离线示例](#离线示例)　·　[English](#english)
+[三层审计](#三层审计)　·　[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[UTM](#utm)　·　[离线示例](#离线示例)　·　[English](#english)
 
 </div>
+
+## 三层审计
+
+从预算归属到单条广告的追踪参数，按层级找出差异、缺失证据和需要人工判断的设置。在线操作前先通过 [Connect](https://github.com/aidenduan-growth/codex-meta-ads-connect) 核对账户与工具权限，离线示例只需要 Python 3。
+
+| 层级 | 核查内容 | 详细规则 |
+| --- | --- | --- |
+| Campaign | 目标、预算归属及金额、出价、成本上限、ROAS、价值优化、实验、特殊类别 | [系列](references/campaign-settings.md) |
+| Ad Set | 转化位置、像素、购买、年龄、性别、兴趣、相似受众、排除、地域、语言、设备、版位、排期 | [广告组](references/adset-settings.md) · [归因](references/attribution.md) |
+| Ad | 身份、合作授权、格式、CTA、网站目的地、AI 增强及动态追踪 | [广告](references/ad-settings.md) · [UTM](references/utm-standards.md) |
+
+**先试一次**　从仓库根目录运行下列命令。示例使用虚构记录，演示一个手动版位、一个自动选页和一个旧版追踪模板。预期得到 3 个候选变更，保留额外参数 `ref=demo`。
+
+```bash
+python3 scripts/review.py audit templates/demo.json
+python3 scripts/review.py standardize templates/demo.json \
+  --fields adset.automatic_placements,ad.website_optimization,ad.url_tags
+```
+
+### 五种工作模式
+
+| 模式 | 用法与输出 |
+| --- | --- |
+| Audit | `audit snapshot.json` 逐字段区分符合、偏差、未知、不适用及受保护项 |
+| Compare | `compare before.json --other after.json` 对比同代号对象，单列新增与缺失 |
+| Standardize | `standardize before.json --fields ad.url_tags > plan.json` 只输出指定项变更计划 |
+| Verify | `verify after.json --plan plan.json` 识别已生效、未改变及冲突项 |
+| Rollback | `rollback current.json --plan plan.json` 核对当前值，列出可恢复候选项 |
+
+以上用法均接在 `python3 scripts/review.py` 后。脚本不联网。实际写入或恢复需通过授权连接执行，不能直接向 API 提交计划文件。请在私有目录保存快照和计划。
+
+[输入协议与示例](references/modes.md) · [完整配置模板](templates/default-settings.json) · [命名规范](references/naming-conventions.md)
+
+复制模板并使用 `--policy my-settings.json` 指定团队偏好。缺少证据时报告未知。保留原有预算与归因，不会因为偏好不同自动重建广告组。
 
 ## 多市场广告设置同步
 
@@ -117,6 +151,7 @@ utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term
 
 | 检查器状态 | 示例 | 处理 |
 | --- | --- | --- |
+| `link_conflict` | 落地页已有相同追踪键 | 先核对链接与 URL Parameters |
 | `invalid_format` | URL Parameters 误填成正文或整条网址 | 先核实原字段，避免把正文带进报表 |
 | `mismatch` | 名称宏、静态 ID、重复键或缺少部分字段 | 查看 wrong、duplicates、missing 后按授权修正 |
 | `missing` | 已读取的字段为空字符串 | 确认是网站广告后补齐 |
@@ -157,7 +192,7 @@ JSON
 | `changes` | 2 项差异，多广告主广告和图片动画均建议从 `OPT_IN` 改为 `OPT_OUT` |
 | `verify` | 列出未提供的字段和需要独立核对的关联素材 |
 
-每条输入可添加 `alias` 作为本地代号。用 `has_voice: true` 标记有旁白的视频，`false` 跳过语音检查，省略时提示人工确认。离线脚本覆盖创意字段；账户定位、广告组设置和发布验证由 [Codex 工作流程](SKILL.md) 处理。
+每条输入可添加 `alias` 作为本地代号。用 `has_voice: true` 标记有旁白的视频，`false` 跳过语音检查，省略时提示人工确认。这个兼容入口只检查创意。三层检查和变更计划请使用 [review.py](scripts/review.py)。
 
 ## 发布与回读
 
@@ -180,15 +215,49 @@ JSON
 
 支持目录技能的客户端可按各自的安装方式导入整个 `meta-ads-standardize` 目录。若从 GitHub 下载源码 ZIP，请去掉解压目录名的 `-main` 后缀。Codex 的 `# Meta Ads Standardize
 
-[01　连接与验收](https://github.com/aidenduan-growth/codex-meta-ads-connect)　→　**02　广告设置与 UTM 标准化**
+[01　连接与验收](https://github.com/aidenduan-growth/codex-meta-ads-connect)　→　**02　Campaign → Ad Set → Ad**
 
 <div align="center">
 
 **Codex Skill** · **Meta Ads** · **Python 3** · **Offline audit**
 
-[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[UTM](#utm)　·　[离线示例](#离线示例)　·　[English](#english)
+[三层审计](#三层审计)　·　[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[UTM](#utm)　·　[离线示例](#离线示例)　·　[English](#english)
 
 </div>
+
+## 三层审计
+
+从预算归属到单条广告的追踪参数，按层级找出差异、缺失证据和需要人工判断的设置。在线操作前先通过 [Connect](https://github.com/aidenduan-growth/codex-meta-ads-connect) 核对账户与工具权限，离线示例只需要 Python 3。
+
+| 层级 | 核查内容 | 详细规则 |
+| --- | --- | --- |
+| Campaign | 目标、预算归属及金额、出价、成本上限、ROAS、价值优化、实验、特殊类别 | [系列](references/campaign-settings.md) |
+| Ad Set | 转化位置、像素、购买、年龄、性别、兴趣、相似受众、排除、地域、语言、设备、版位、排期 | [广告组](references/adset-settings.md) · [归因](references/attribution.md) |
+| Ad | 身份、合作授权、格式、CTA、网站目的地、AI 增强及动态追踪 | [广告](references/ad-settings.md) · [UTM](references/utm-standards.md) |
+
+**先试一次**　从仓库根目录运行下列命令。示例使用虚构记录，演示一个手动版位、一个自动选页和一个旧版追踪模板。预期得到 3 个候选变更，保留额外参数 `ref=demo`。
+
+```bash
+python3 scripts/review.py audit templates/demo.json
+python3 scripts/review.py standardize templates/demo.json \
+  --fields adset.automatic_placements,ad.website_optimization,ad.url_tags
+```
+
+### 五种工作模式
+
+| 模式 | 用法与输出 |
+| --- | --- |
+| Audit | `audit snapshot.json` 逐字段区分符合、偏差、未知、不适用及受保护项 |
+| Compare | `compare before.json --other after.json` 对比同代号对象，单列新增与缺失 |
+| Standardize | `standardize before.json --fields ad.url_tags > plan.json` 只输出指定项变更计划 |
+| Verify | `verify after.json --plan plan.json` 识别已生效、未改变及冲突项 |
+| Rollback | `rollback current.json --plan plan.json` 核对当前值，列出可恢复候选项 |
+
+以上用法均接在 `python3 scripts/review.py` 后。脚本不联网。实际写入或恢复需通过授权连接执行，不能直接向 API 提交计划文件。请在私有目录保存快照和计划。
+
+[输入协议与示例](references/modes.md) · [完整配置模板](templates/default-settings.json) · [命名规范](references/naming-conventions.md)
+
+复制模板并使用 `--policy my-settings.json` 指定团队偏好。缺少证据时报告未知。保留原有预算与归因，不会因为偏好不同自动重建广告组。
 
 ## 多市场广告设置同步
 
@@ -326,7 +395,7 @@ JSON
 | `changes` | 2 项差异，多广告主广告和图片动画均建议从 `OPT_IN` 改为 `OPT_OUT` |
 | `verify` | 列出未提供的字段和需要独立核对的关联素材 |
 
-每条输入可添加 `alias` 作为本地代号。用 `has_voice: true` 标记有旁白的视频，`false` 跳过语音检查，省略时提示人工确认。离线脚本覆盖创意字段；账户定位、广告组设置和发布验证由 [Codex 工作流程](SKILL.md) 处理。
+每条输入可添加 `alias` 作为本地代号。用 `has_voice: true` 标记有旁白的视频，`false` 跳过语音检查，省略时提示人工确认。这个兼容入口只检查创意。三层检查和变更计划请使用 [review.py](scripts/review.py)。
 
 ## 发布与回读
 
@@ -343,6 +412,6 @@ JSON
 
 **Meta Ads Standardize** is a Codex skill for teams managing website purchase campaigns across markets. Compare creative settings against a shared policy while preserving local targeting, copy, media, destination URLs and tracking parameters.
 
-Start with a read-only audit. With an authorized Meta connection, Codex can apply scoped changes and verify the resulting creative bindings. The standalone Python checker works offline and reports missing fields separately from confirmed differences.
+Start with a read-only audit. With an authorized Meta connection, Codex can apply scoped changes and verify the resulting creative bindings. Version 2 audits campaigns, ad sets and ads offline. Compare snapshots, prepare scoped changes, verify the results and flag rollback conflicts. Live edits require a separately authorized connection.
 
 [Skill instructions](SKILL.md) · [Offline checker](scripts/audit.py) · [Codex interface](agents/openai.yaml)
