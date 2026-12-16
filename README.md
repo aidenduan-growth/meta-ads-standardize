@@ -1,2 +1,128 @@
-# meta-ads-standardize
-A Codex skill for auditing and standardizing Meta Ads settings across markets, with an offline creative checker.
+![Meta Ads Standardize — One creative policy. Market-specific targeting.](assets/cover.svg)
+
+<div align="center">
+
+**Codex Skill** · **Meta Ads** · **Python 3** · **Offline audit**
+
+[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[离线示例](#离线示例)　·　[English](#english)
+
+</div>
+
+## Meta Ads 多市场设置同步
+
+同一支视频投放到三个市场，广告团队通常希望每个市场用自己的语言和落地页，同时遵循同一套创意规则。复制广告或添加新素材后，哪些广告又打开了自动选页？哪几条会被自动扩图？哪些设置根本没有从接口返回？
+
+**Meta Ads Standardize** 帮助投手在 Codex 里逐条回答这些问题。先列出差异，获得明确授权后只修改指定项，再从原广告读回实际生效的配置。适用于以网站购买为目标的 Meta 广告系列。
+
+> **第一次使用，建议从只读检查开始。** 无需连接广告账户，也可以直接运行[离线示例](#离线示例)，了解如何区分已符合、需修改和待核实的设置。
+
+## 一次检查会得到什么
+
+假设团队为同一产品投放了三条视频。下面是虚构的复盘示例。
+
+| 广告 | 检查结果 | 建议动作 |
+| --- | --- | --- |
+| Video A · 英语 | 原始网址正确，但网站目的地优化已开启 | 关闭自动选页，保留网址与 UTM |
+| Video B · 韩语 | 语音翻译已开启，图片动画与模板一致 | 跳过，避免重复提交 |
+| Video C · 繁体中文 | 接口没有返回 Related media 选择数量 | 标为待核实，在广告管理工具中查看 |
+
+三个市场可以共享创意规则，同时保留各自的国家、语言、素材、追踪参数和页面路径。也可以只检查本周新增的广告，避免重新提交历史素材。
+
+![工作流程：限定在投范围，比较字段，仅执行授权的修改，再回读核验](assets/workflow.svg)
+
+## 快速开始
+
+### 1. 安装到 Codex
+
+在 macOS 或 Linux 终端执行以下命令。已有同名目录时，先检查本地版本，避免覆盖自己的修改。
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+git clone https://github.com/aidenduan-growth/meta-ads-standardize.git \
+  "${CODEX_HOME:-$HOME/.codex}/skills/meta-ads-standardize"
+```
+
+重新启动 Codex 后，在对话中输入 `$meta-ads-standardize`。查看真实广告需要已授权的 Meta Marketing API 或 MCP 连接。能否写入取决于连接提供的工具、账户权限和素材类型。
+
+### 2. 选择工作方式
+
+**只读审计**
+
+> 使用 $meta-ads-standardize 检查我指定的美国和加拿大网站购买系列。按广告组列出版位和语言差异，再逐条检查自动选页、翻译及图片增强。只给报告，不做修改。
+
+**按市场同步**
+
+> 使用 $meta-ads-standardize 同步指定系列的在投广告。加拿大组保留英语和法语，澳大利亚组保留英语。统一自动版位，关闭落地页截图和自动选页。其余设置不动，提交后逐条验证。
+
+**只处理新增素材**
+
+> 使用 $meta-ads-standardize 检查过去 7 天新建且正在投放的视频。仅为有旁白且支持翻译的素材开启语音翻译。跳过暂停和审核中的广告，列出未能确认的项目。
+
+## 设置清单
+
+这些是调用完整模板时的默认偏好。可以在指令中逐项覆盖，例如保留由母语团队录制的本地配音。
+
+| 层级 | 默认处理 | 保留或单独核对 |
+| --- | --- | --- |
+| 广告系列 | 核对网站购买目标 | 日预算、出价策略、排期 |
+| 广告组 | 启用 Advantage+ 受众与自动版位 | 市场边界、语言、像素、归因窗口、明确的设备限制 |
+| 翻译 | 开启文案翻译及适用的语音翻译 | 无旁白素材跳过语音项，按市场覆盖 |
+| 创意优化 | 开启文案优化、多图转视频 | 其他标准增强子项与 CV transformation 保持原配置 |
+| 图片与视频 | 关闭背景生成、图片动画、扩图、亮度与对比度调整、视频裁剪、滤镜和扩展 | 原图、视频、封面及版位专属素材 |
+| 网站目的地 | 关闭自动选页、落地页截图、网站附加链接和商品浏览 | 原始 URL、UTM、CTA |
+| 展示与关联 | 关闭多广告主广告、商品元数据自动化、隐藏价格 | Related media 独立核实，目标为零项选中 |
+
+### 三个容易误判的细节
+
+- **勾选多个平台和自动版位有区别。** 检查平台、具体版位及设备限制，避免单凭平台数量判断。
+- **填写了首页 URL，仍需核对自动选页。** 分别读取原始链接与 `destination_spec.website.optimization.status`。
+- **多广告主广告和关联素材是两个设置。** `contextual_multi_ads` 已关闭时，仍需独立确认 Related media。缺失字段保留为未知。
+
+## 离线示例
+
+[检查脚本](scripts/audit.py) 只依赖 Python 3 标准库。它从标准输入读取创意 JSON 数组，输出字段级差异，不联网、不写入广告账户。以下命令在仓库根目录运行。
+
+```bash
+python3 scripts/audit.py <<'JSON'
+[
+  {
+    "alias": "demo-video",
+    "has_voice": true,
+    "contextual_multi_ads": {"enroll_status": "OPT_IN"},
+    "degrees_of_freedom_spec": {
+      "creative_features_spec": {
+        "translate_voiceover": {"enroll_status": "OPT_IN"},
+        "image_animation": {"enroll_status": "OPT_IN"}
+      }
+    }
+  }
+]
+JSON
+```
+
+这条虚构广告的语音翻译已开启，另外两项与模板不同。
+
+| 输出 | 示例结果 |
+| --- | --- |
+| `matched` | 1 项符合，语音翻译无需修改 |
+| `changes` | 2 项差异，多广告主广告和图片动画均建议从 `OPT_IN` 改为 `OPT_OUT` |
+| `verify` | 列出未提供的字段和需要独立核对的关联素材 |
+
+每条输入可添加 `alias` 作为本地代号。用 `has_voice: true` 标记有旁白的视频，`false` 跳过语音检查，省略时提示人工确认。离线脚本覆盖创意字段；账户定位、广告组设置和发布验证由 [Codex 工作流程](SKILL.md) 处理。
+
+## 发布与回读
+
+1. **确认范围**　按账户和系列 ID 定位，只处理投放期内符合条件的对象。单列暂停、处理和审核中的广告。
+2. **记录原值**　在私有环境保存原创意绑定和必要配置。提交前检查是否有人同时编辑。
+3. **验证样本**　每种素材先检查一条。需要替换创意时，先确认身份、原素材、文案、链接和追踪参数均可保留。无法无损处理的广告单独列出。
+4. **核对结果**　从原广告重新读取绑定的创意。区分已提交、处理中、审核中和正常投放。写入超时时先查询实际状态，再决定是否重试。
+
+> **数据安全**　请勿把令牌、真实广告导出、账户截图或回滚记录提交到公开仓库。提交 Issue 时请使用虚构代号和最小化示例。
+
+## English
+
+**Meta Ads Standardize** is a Codex skill for teams managing website purchase campaigns across markets. Compare creative settings against a shared policy while preserving local targeting, copy, media, destination URLs and tracking parameters.
+
+Start with a read-only audit. With an authorized Meta connection, Codex can apply scoped changes and verify the resulting creative bindings. The standalone Python checker works offline and reports missing fields separately from confirmed differences.
+
+[Skill instructions](SKILL.md) · [Offline checker](scripts/audit.py) · [Codex interface](agents/openai.yaml)
