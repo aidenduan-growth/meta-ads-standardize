@@ -1,4 +1,4 @@
-![Meta Ads Standardize — One creative policy. Market-specific targeting.](assets/cover.svg)
+# Meta Ads Standardize
 
 <div align="center">
 
@@ -8,11 +8,15 @@
 
 </div>
 
-## Meta Ads 多市场设置同步
+## 多市场广告设置同步
 
 同一支视频投放到三个市场，广告团队通常希望每个市场用自己的语言和落地页，同时遵循同一套创意规则。复制广告或添加新素材后，哪些广告又打开了自动选页？哪几条会被自动扩图？哪些设置根本没有从接口返回？
 
 **Meta Ads Standardize** 帮助投手在 Codex 里逐条回答这些问题。先列出差异，获得明确授权后只修改指定项，再从原广告读回实际生效的配置。适用于以网站购买为目标的 Meta 广告系列。
+
+[![Meta for Developers 的 Marketing API 产品页](assets/marketing-api-overview.jpg)](https://developers.facebook.com/products/marketing-api/)
+
+<sub>图片来自 [Meta for Developers · Marketing API](https://developers.facebook.com/products/marketing-api/)。本项目为独立开发的 Codex 技能，与 Meta 无官方隶属关系。</sub>
 
 > **第一次使用，建议从只读检查开始。** 无需连接广告账户，也可以直接运行[离线示例](#离线示例)，了解如何区分已符合、需修改和待核实的设置。
 
@@ -28,8 +32,6 @@
 
 三个市场可以共享创意规则，同时保留各自的国家、语言、素材、追踪参数和页面路径。也可以只检查本周新增的广告，避免重新提交历史素材。
 
-![工作流程：限定在投范围，比较字段，仅执行授权的修改，再回读核验](assets/workflow.svg)
-
 ## 快速开始
 
 ### 1. 安装到 Codex
@@ -44,7 +46,15 @@ git clone https://github.com/aidenduan-growth/meta-ads-standardize.git \
 
 重新启动 Codex 后，在对话中输入 `$meta-ads-standardize`。查看真实广告需要已授权的 Meta Marketing API 或 MCP 连接。能否写入取决于连接提供的工具、账户权限和素材类型。
 
-### 2. 选择工作方式
+### 2. 连接广告账户
+
+先确认你的连接可以读取目标广告账户、广告组和创意。只运行离线示例时可跳过这一步。需要配置自己的应用时，点击下图查阅 Meta 官方开发文档。
+
+[![Meta Marketing API 开发文档概览](assets/marketing-api-docs.jpg)](https://developers.facebook.com/docs/marketing-api/)
+
+<sub>图片来自 [Meta for Developers · Marketing API Overview](https://developers.facebook.com/docs/marketing-api/)。</sub>
+
+### 3. 选择工作方式
 
 **只读审计**
 
