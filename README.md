@@ -1,10 +1,12 @@
 # Meta Ads Standardize
 
+[01　连接与验收](https://github.com/aidenduan-growth/codex-meta-ads-connect)　→　**02　广告设置与 UTM 标准化**
+
 <div align="center">
 
 **Codex Skill** · **Meta Ads** · **Python 3** · **Offline audit**
 
-[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[离线示例](#离线示例)　·　[English](#english)
+[快速开始](#快速开始)　·　[设置清单](#设置清单)　·　[UTM](#utm)　·　[离线示例](#离线示例)　·　[English](#english)
 
 </div>
 
@@ -14,9 +16,9 @@
 
 **Meta Ads Standardize** 帮助投手在 Codex 里逐条回答这些问题。先列出差异，获得明确授权后只修改指定项，再从原广告读回实际生效的配置。适用于以网站购买为目标的 Meta 广告系列。
 
-[![Meta for Developers 的 Marketing API 产品页](assets/marketing-api-overview.jpg)](https://developers.facebook.com/products/marketing-api/)
+[![Meta Marketing API 开发文档与广告管理入口](assets/marketing-api-docs.jpg)](https://developers.facebook.com/documentation/ads-commerce/marketing-api)
 
-<sub>图片来自 [Meta for Developers · Marketing API](https://developers.facebook.com/products/marketing-api/)。本项目为独立开发的 Codex 技能，与 Meta 无官方隶属关系。</sub>
+<sub>图片来自 Meta for Developers。独立开发的 Codex 技能，与 Meta 无官方隶属关系。</sub>
 
 > **第一次使用，建议从只读检查开始。** 无需连接广告账户，也可以直接运行[离线示例](#离线示例)，了解如何区分已符合、需修改和待核实的设置。
 
@@ -46,13 +48,13 @@ git clone https://github.com/aidenduan-growth/meta-ads-standardize.git \
 
 重新启动 Codex 后，在对话中输入 `$meta-ads-standardize`。查看真实广告需要已授权的 Meta Marketing API 或 MCP 连接。能否写入取决于连接提供的工具、账户权限和素材类型。
 
-### 2. 连接广告账户
+### 2. 先用 Connect 验收账户
 
-先确认你的连接可以读取目标广告账户、广告组和创意。只运行离线示例时可跳过这一步。需要配置自己的应用时，点击下图查阅 Meta 官方开发文档。
+首次使用请按 [Codex Meta Ads Connect 安装指南](https://github.com/aidenduan-growth/codex-meta-ads-connect#安装) 配置连接。已有可用连接时直接复验，无需重新登录。离线示例无需账户。
 
-[![Meta Marketing API 开发文档概览](assets/marketing-api-docs.jpg)](https://developers.facebook.com/docs/marketing-api/)
+> 使用 $codex-meta-ads-connect 验证目标账户、广告系列、广告组、创意和报表的读取权限，只列出已验证范围与缺失权限。
 
-<sub>图片来自 [Meta for Developers · Marketing API Overview](https://developers.facebook.com/docs/marketing-api/)。</sub>
+只有确认目标账户和对象可读，才开始在线审计。写入另需管理权限、工具支持及用户明确授权。某个账户未通过时，单独报告原因，不影响其他已通过的账户。
 
 ### 3. 选择工作方式
 
@@ -79,7 +81,7 @@ git clone https://github.com/aidenduan-growth/meta-ads-standardize.git \
 | 翻译 | 开启文案翻译及适用的语音翻译 | 无旁白素材跳过语音项，按市场覆盖 |
 | 创意优化 | 开启文案优化、多图转视频 | 其他标准增强子项与 CV transformation 保持原配置 |
 | 图片与视频 | 关闭背景生成、图片动画、扩图、亮度与对比度调整、视频裁剪、滤镜和扩展 | 原图、视频、封面及版位专属素材 |
-| 网站目的地 | 关闭自动选页、落地页截图、网站附加链接和商品浏览 | 原始 URL、UTM、CTA |
+| 网站目的地 | 关闭自动选页、落地页截图、网站附加链接和商品浏览 | 原始 URL、CTA，UTM 按下方规则处理 |
 | 展示与关联 | 关闭多广告主广告、商品元数据自动化、隐藏价格 | Related media 独立核实，目标为零项选中 |
 
 ### 三个容易误判的细节
@@ -87,6 +89,27 @@ git clone https://github.com/aidenduan-growth/meta-ads-standardize.git \
 - **勾选多个平台和自动版位有区别。** 检查平台、具体版位及设备限制，避免单凭平台数量判断。
 - **填写了首页 URL，仍需核对自动选页。** 分别读取原始链接与 `destination_spec.website.optimization.status`。
 - **多广告主广告和关联素材是两个设置。** `contextual_multi_ads` 已关闭时，仍需独立确认 Related media。缺失字段保留为未知。
+
+## UTM
+
+网站引流广告使用广告层级的 **URL Parameters**，对应创意字段 `url_tags`。以下模板直接粘贴，不加问号。
+
+```text
+utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}
+```
+
+| 参数 | 用途 |
+| --- | --- |
+| `utm_source`、`utm_medium` | 固定为 `facebook`、`paid_social`，Instagram 也合并统计 |
+| `utm_campaign` | 广告系列 ID |
+| `utm_term` | 广告组 ID |
+| `utm_content` | 广告 ID |
+
+已授权新建的网站广告默认套用模板，含有网站落地页的 Partnership Ads。仅互动、增粉且不跳转网站的 Post Boost 跳过。现有广告先检查，只有明确要求同步 UTM 时才改动。保留其他追踪参数，避免与落地页已有参数重复。
+
+> 使用 $meta-ads-standardize 只检查本次验收通过的网站广告，区分 UTM 缺失、值不符、重复、已符合和无法确认。仅输出差异，不发布。
+
+离线输入用 `has_website` 标注是否跳转网站。明确未填写时传 `"url_tags": ""`。省略字段代表尚未取到。检查器单独输出 `utm.status`，不把未知当作缺失，也不回显额外追踪值。
 
 ## 离线示例
 
@@ -97,6 +120,8 @@ python3 scripts/audit.py <<'JSON'
 [
   {
     "alias": "demo-video",
+    "has_website": true,
+    "url_tags": "",
     "has_voice": true,
     "contextual_multi_ads": {"enroll_status": "OPT_IN"},
     "degrees_of_freedom_spec": {
@@ -110,10 +135,11 @@ python3 scripts/audit.py <<'JSON'
 JSON
 ```
 
-这条虚构广告的语音翻译已开启，另外两项与模板不同。
+这条虚构广告的语音翻译已开启，另有两项创意设置需要调整，并且缺少 UTM。
 
 | 输出 | 示例结果 |
 | --- | --- |
+| `utm.status` | `missing`，网站广告未填写 URL Parameters |
 | `matched` | 1 项符合，语音翻译无需修改 |
 | `changes` | 2 项差异，多广告主广告和图片动画均建议从 `OPT_IN` 改为 `OPT_OUT` |
 | `verify` | 列出未提供的字段和需要独立核对的关联素材 |

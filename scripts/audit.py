@@ -1,6 +1,27 @@
 """Read a JSON array from stdin. No network or persistent storage."""
 import json
 import sys
+from urllib.parse import parse_qs
+
+TEMPLATE = "utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}"
+EXPECTED = parse_qs(TEMPLATE)
+
+
+def audit_utm(item):
+    if item.get("has_website") is False:
+        return {"status": "not_applicable"}
+    raw = item.get("url_tags")
+    if item.get("has_website") is not True or not isinstance(raw, str):
+        return {"status": "unknown"}
+    if not raw.strip():
+        return {"status": "missing", "missing": list(EXPECTED)}
+    params = parse_qs(raw.strip().lstrip("?"), keep_blank_values=True)
+    missing = [k for k in EXPECTED if k not in params or params[k] == [""]]
+    duplicates = [k for k in EXPECTED if len(params.get(k, [])) > 1]
+    wrong = [k for k in EXPECTED if k not in missing + duplicates and params[k] != EXPECTED[k]]
+    return {"status": "mismatch" if missing or duplicates or wrong else "matched",
+            "missing": missing, "duplicates": duplicates, "wrong": wrong}
+
 
 ON = "text_translation text_optimizations multi_photo_to_video".split()
 OFF = ("image_background_gen image_animation image_uncrop image_brightness_and_contrast "
@@ -20,7 +41,7 @@ def audit(item, index):
     voice = item.get("has_voice")
     if voice is True:
         goals["degrees_of_freedom_spec.creative_features_spec.translate_voiceover.enroll_status"] = "OPT_IN"
-    result = {"alias": item.get("alias", index), "matched": 0, "changes": [],
+    result = {"alias": item.get("alias", index), "utm": audit_utm(item), "matched": 0, "changes": [],
               "verify": ["Related media"]}
     if voice is None:
         result["verify"].append("has_voice")
