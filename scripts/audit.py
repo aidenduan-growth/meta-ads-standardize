@@ -15,7 +15,12 @@ def audit_utm(item):
         return {"status": "unknown"}
     if not raw.strip():
         return {"status": "missing", "missing": list(EXPECTED)}
-    params = parse_qs(raw.strip().lstrip("?"), keep_blank_values=True)
+    query = raw.strip()
+    if query.startswith(("?", "http://", "https://")) or "#" in query or any(
+        "=" not in pair or not pair.split("=", 1)[0] for pair in query.split("&")
+    ):
+        return {"status": "invalid_format"}
+    params = parse_qs(query, keep_blank_values=True)
     missing = [k for k in EXPECTED if k not in params or params[k] == [""]]
     duplicates = [k for k in EXPECTED if len(params.get(k, [])) > 1]
     wrong = [k for k in EXPECTED if k not in missing + duplicates and params[k] != EXPECTED[k]]

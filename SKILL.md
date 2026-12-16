@@ -5,6 +5,8 @@ description: 审计或按用户授权统一 Meta Ads 在投广告的市场定位
 
 # Meta Ads 多市场设置同步
 
+按当前 Agent 的工具及授权范围执行。Codex 以外的客户端使用其原生 MCP 配置、OAuth 和技能调用方式，跳过 Codex 专用命令。脚本路径相对本技能目录解析。缺少在线连接时仅做离线分析或给出配置步骤。
+
 用户仅要求检查、建议或梳理时只读。明确要求修改时只执行指定范围。用户指定的设置优先于下表。缺少明确市场时保留原定位。只处理网站购买系列，其他目标需用户明确指定。
 
 ## 前置步骤 · Connect
@@ -40,6 +42,13 @@ utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term
 - 读取实际绑定的 creative.url_tags 和全部落地页、CTA、素材链接。按键比较五个值，保留双花括号，忽略参数顺序。缺失、错误、同名重复及链接冲突分开报告。禁止用实际 ID 替换动态宏。字段缺失先定向重读，仍不可见则标记未知。
 - 只有明确授权 UTM 同步才修改现有广告。保留无关参数及原始编码，禁止向原始落地页重复追加。若与落地页同名键冲突且无权修改链接，跳过并报告。提交后按原广告 ID 重新读取真实绑定和 url_tags，核对五个键各出现一次及其他参数不变。写入返回成功但实际未变时报告失败。
 - 离线脚本输入创意对象加布尔值 has_website。明确为空使用空字符串 url_tags。未返回、非字符串或无法判断目的地时保留为待核实。脚本只检查 url_tags，落地页冲突需另查。
+
+## 读回字段与常见例外
+
+- 用 status、effective_status、父级状态和起止时间共同判定投放范围。组级读取 targeting、promoted_object、optimization_goal、attribution_spec。核对实际国家集合、locales、targeting_automation.advantage_audience 和 individual_setting.geo。城市扩展仅在明确授权且适用时启用。不得把一个市场的城市列表复制到全国组。
+- 使用 creative.destination_spec.website.optimization.status 检查自动选页，使用 creative.creative_sourcing_spec.destination_screenshot_spec.enroll_status 检查落地页截图。多广告主广告读取 creative.contextual_multi_ads.enroll_status。三项独立核验。
+- 创意子项读取 degrees_of_freedom_spec.creative_features_spec。具体字段见 [离线比对脚本](scripts/audit.py)。保留已有 customizations。视频声轨是否适合配音须另查，静态图片跳过语音。翻译开关开启并不保证每个语言生成译音。
+- 汇总接口缺字段时复查创意详情，继续缺失则保持未知。旧版名称宏归为 mismatch，误填广告正文、整条 URL 或格式错误归为 invalid_format。不要在报告中复述原始内容。对同名重复键、失效宏与无关参数分别处理。
 
 ## 操作与验证
 
